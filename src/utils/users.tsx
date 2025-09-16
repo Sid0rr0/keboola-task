@@ -15,7 +15,7 @@ export const usersQueryOptions = () =>
     queryFn: () =>
       axios
         .get<Array<User>>(DEPLOY_URL + '/api/users')
-        .then((r) => r.data)
+        .then(r => r.data)
         .catch(() => {
           throw new Error('Failed to fetch users')
         }),
@@ -27,7 +27,7 @@ export const userQueryOptions = (id: string) =>
     queryFn: () =>
       axios
         .get<User>(DEPLOY_URL + '/api/users/' + id)
-        .then((r) => r.data)
+        .then(r => r.data)
         .catch(() => {
           throw new Error('Failed to fetch user')
         }),

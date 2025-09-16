@@ -7,7 +7,7 @@ const deferredQueryOptions = () =>
   queryOptions({
     queryKey: ['deferred'],
     queryFn: async () => {
-      await new Promise((r) => setTimeout(r, 3000))
+      await new Promise(r => setTimeout(r, 3000))
       return {
         message: `Hello deferred from the server!`,
         status: 'success',
@@ -32,7 +32,10 @@ function Deferred() {
       <Suspense fallback="Loading Middleman...">
         <DeferredQuery />
       </Suspense>
-      <div>Count: {count}</div>
+      <div>
+        Count:
+        {count}
+      </div>
       <div>
         <button onClick={() => setCount(count + 1)}>Increment</button>
       </div>
@@ -46,9 +49,18 @@ function DeferredQuery() {
   return (
     <div>
       <h1>Deferred Query</h1>
-      <div>Status: {deferredQuery.data.status}</div>
-      <div>Message: {deferredQuery.data.message}</div>
-      <div>Time: {deferredQuery.data.time.toISOString()}</div>
+      <div>
+        Status:
+        {deferredQuery.data.status}
+      </div>
+      <div>
+        Message:
+        {deferredQuery.data.message}
+      </div>
+      <div>
+        Time:
+        {deferredQuery.data.time.toISOString()}
+      </div>
     </div>
   )
 }

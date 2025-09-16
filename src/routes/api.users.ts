@@ -12,6 +12,6 @@ export const ServerRoute = createServerFileRoute('/api/users').methods({
 
     const list = res.data.slice(0, 10)
 
-    return json(list.map((u) => ({ id: u.id, name: u.name, email: u.email })))
+    return json(list.map(u => ({ id: u.id, name: u.name, email: u.email })))
   },
 })

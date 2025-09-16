@@ -17,7 +17,8 @@ export const ServerRoute = createServerFileRoute('/api/users/$id').methods({
         name: res.data.name,
         email: res.data.email,
       })
-    } catch (e) {
+    }
+    catch (e) {
       console.error(e)
       return json({ error: 'User not found' }, { status: 404 })
     }
