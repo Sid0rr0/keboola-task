@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite dev",
     "build": "vite build && tsc --noEmit",
-    "start": "vite start"
+    "start": "vite start",
+    "openapi": "apib2openapi ./src/types/kebooladeveloperportal.apib --yaml -o ./src/types/openapi.yaml",
+    "types": "openapi-typescript ./src/types/openapi.yaml -o ./src/types/schema.ts"
   },
   "dependencies": {
     "@radix-ui/react-slot": "^1.2.3",
@@ -33,10 +35,12 @@
     "@types/node": "^22.5.4",
     "@types/react": "^19.0.8",
     "@types/react-dom": "^19.0.3",
+    "apib2openapi": "^0.1.5",
     "eslint": "^9.35.0",
     "eslint-plugin-react": "^7.37.5",
     "globals": "^16.4.0",
     "jiti": "^2.5.1",
+    "openapi-typescript": "^7.9.1",
     "postcss": "^8.5.6",
     "tailwindcss": "^4.1.13",
     "typescript": "^5.7.2",

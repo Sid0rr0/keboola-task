@@ -1,0 +1,2665 @@
+openapi: 3.0.0
+info:
+  title: Keboola Developer Portal
+  version: ""
+  description: ""
+paths:
+  /auth/signup:
+    post:
+      responses:
+        "201":
+          description: Created
+          headers: {}
+      summary: Create account
+      operationId: Create account
+      description: Anyone can create account but needs to belong to a vendor to be
+        able to manage apps.
+      tags: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+                - email
+                - password
+              properties:
+                name:
+                  type: string
+                email:
+                  type: string
+                password:
+                  type: string
+                  description: must contain at least 8 characters and at least one lowercase
+                    letter, one uppercase letter and one number; cannot contain
+                    whitespaces
+  "/auth/confirm/{email}/{code}":
+    post:
+      responses:
+        "204":
+          description: No Content
+          headers: {}
+      summary: Confirm account
+      operationId: Confirm account
+      description: Account needs to be confirmed by a code from confirmation email
+        sent on his email address.
+      tags: []
+      parameters:
+        - name: email
+          in: path
+          description: ""
+          required: true
+          schema:
+            type: string
+        - name: code
+          in: path
+          description: ""
+          required: true
+          schema:
+            type: string
+  /auth/confirm:
+    post:
+      responses:
+        "204":
+          description: No Content
+          headers: {}
+      summary: Resend confirmation code
+      operationId: Resend confirmation code
+      description: ""
+      tags: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - password
+              properties:
+                email:
+                  type: string
+                password:
+                  type: string
+  /auth/login:
+    post:
+      responses:
+        "200":
+          description: OK
+          headers: {}
+          content:
+            "*/*":
+              schema:
+                type: object
+                properties:
+                  session:
+                    type: string
+                example:
+                  session: "{session}"
+      summary: Login
+      operationId: Login
+      description: >-
+        Login returns three different tokens.
+
+
+        - `token` - is used to authenticate most of the API calls, is valid for 1 hour
+
+
+        - `accessToken` - is used to verify MFA setup or for logout, is valid for 1 hour
+
+
+        - `refreshToken` - is used for refreshing an auth token using the API call below, is valid for 30 days
+
+
+        If your account has active MFA, login with `email` and `password` returns `session` which is used in subsequent login
+
+        call along with the code received in text message.
+      tags: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+              properties:
+                email:
+                  type: string
+                password:
+                  type: string
+                  description: if you have activated MFA, use only in the first step
+                session:
+                  type: string
+                  description: if you have activated MFA, use only in the second step
+                code:
+                  type: string
+                  description: if you have activated MFA, use only in the second step
+                challenge:
+                  type: string
+                  enum:
+                    - SMS_MFA
+                    - SOFTWARE_TOKEN_MFA
+                  description: if you have activated MFA, use only in the second step
+  /auth/logout:
+    post:
+      responses:
+        "204":
+          description: No Content
+          headers: {}
+      summary: Logout
+      operationId: Logout
+      description: Invalidates all active access and refresh tokens
+      tags: []
+  /auth/token:
+    get:
+      responses:
+        "200":
+          description: OK
+          headers: {}
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token:
+                    type: string
+                  accessToken:
+                    type: string
+                  expiresIn:
+                    type: number
+                example:
+                  token: "{your token}"
+                  accessToken: "{your token}"
+                  expiresIn: 3600
+              examples:
+                response:
+                  value:
+                    token: "{your token}"
+                    accessToken: "{your token}"
+                    expiresIn: 3600
+      summary: Refresh token
+      operationId: Refresh token
+      description: Returns fresh auth token and access token in exchange for refresh
+        token received on login.
+      tags: []
+  /auth/profile:
+    get:
+      responses:
+        "200":
+          description: OK
+          headers: {}
+      summary: Get user profile
+      operationId: Get user profile
+      description: >-
+        **Please note that `isMfaEnabled` property in response is deprecated,
+        use `mfa` instead.**
+
+
+        Property `mfa` can contain values `SOFTWARE_TOKEN_MFA`, `SMS_MFA` and `false`.
+      tags: []
+  "/auth/forgot/{email}":
+    post:
+      responses:
+        "204":
+          description: No Content
+          headers: {}
+      summary: Reset password
+      operationId: Reset password
+      description: Sends email with confirmation code which has to be used in the next
+        API call
+      tags: []
+      parameters:
+        - name: email
+          in: path
+          description: ""
+          required: true
+          schema:
+            type: string
+  "/auth/forgot/{email}/confirm":
+    post:
+      responses:
+        "204":
+          description: No Content
+          headers: {}
+      summary: Forgot password confirmation
+      operationId: Forgot password confirmation
+      description: ""
+      tags: []
+      parameters:
+        - name: email
+          in: path
+          description: ""
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - code
+                - password
+              properties:
+                code:
+                  type: string
+                password:
+                  type: string
+  /auth/mfa:
+    post:
+      responses:
+        "200":
+          description: OK
+          headers: {}
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  secretCode:
+                    type: string
+                example:
+                  secretCode: xxx
+              examples:
+                response:
+                  value:
+                    secretCode: xxx
+      summary: Enable Software MFA
+      operationId: Enable Software MFA
+      description: Enable login using TOTP software token MFA. The call returns secret
+        code to be entered into a TOTP-generating app such as Google
+        Authenticator
+      tags: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                accessToken:
+                  type: string
+                  description: access token from login call
+  /auth/mfa/confirm:
+    post:
+      responses:
+        "204":
+          description: No Content
+          headers: {}
+      summary: Confirm Software MFA
+      operationId: Confirm Software MFA
+      description: Confirm multi-factor authentication using code from your TOTP app
+      tags: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                accessToken:
+                  type: string
+                  description: access token from login call
+                code from your TOTP app:
+                  type: string
+  /vendors:
+    post:
+      responses:
+        "201":
+          description: Created
+          headers: {}
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VendorModel"
+              examples:
+                response:
+                  value:
+                    id: temp_id
+                    name: Company ltd.
+                    address: 410 Terry Ave. North, Seattle, WA
+                    email: info@company.com
+                    type: other
+                    projectUrl: https://connection.keboola.com/admin/projects/313
+                    isTrusted: true
+      summary: Create a vendor
+      operationId: Create a vendor
+      description: You can create a vendor, however you have to wait for our approval.
+        You will receive an email confirmation once it is done.
+      tags: []
+      requestBody:
+        $ref: "#/components/requestBodies/Vendor"
+  "/vendors/{vendor}":
+    patch:
+      responses:
+        "200":
+          description: OK
+          headers: {}
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VendorModel"
+              examples:
+                response:
+                  value:
+                    id: temp_id
+                    name: Company ltd.
+                    address: 410 Terry Ave. North, Seattle, WA
+                    email: info@company.com
+                    type: other
+                    projectUrl: https://connection.keboola.com/admin/projects/313
+                    isTrusted: true
+      summary: Update a vendor
+      operationId: Update a vendor
+      description: ""
+      tags: []
+      parameters:
+        - name: vendor
+          in: path
+          description: ""
+          required: true
+          schema:
+            type: string
+      requestBody:
+        $ref: "#/components/requestBodies/Vendor"
+    get:
+      responses:
+        "200":
+          description: OK
+          headers: {}
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                  name:
+                    type: string
+                  address:
+                    type: string
+                  email:
+                    type: string
+                  type:
+                    type: string
+                  projectUrl:
+                    type: string
+                  isTrusted:
+                    type: boolean
+                example:
+                  id: keboola
+                  name: Keboola
+                  address: Křižíkova 488/115, Prague, CZ
+                  email: support@keboola.com
+                  type: other
+                  projectUrl: https://connection.keboola.com/admin/projects/313
+                  isTrusted: true
+              examples:
+                response:
+                  value:
+                    id: keboola
+                    name: Keboola
+                    address: Křižíkova 488/115, Prague, CZ
+                    email: support@keboola.com
+                    type: other
+                    projectUrl: https://connection.keboola.com/admin/projects/313
+                    isTrusted: true
+      summary: Get vendor detail
+      operationId: Get vendor detail
+      description: ""
+      tags: []
+  "/vendors/{vendor}/users":
+    post:
+      responses:
+        "204":
+          description: No Content
+          headers: {}
+      summary: Request to join a vendor
+      operationId: Request to join a vendor
+      description: Request to join a vendor. You will receive an email confirmation
+        once it is approved.
+      tags: []
+      parameters:
+        - name: vendor
+          in: path
+          description: ""
+          required: true
+          schema:
+            type: string
+  "/vendors/{vendor}/users/{username}":
+    post:
+      responses:
+        "204":
+          description: No Content
+          headers: {}
+      summary: Accept request to join a vendor
+      operationId: Accept request to join a vendor
+      description: ""
+      tags: []
+      parameters:
+        - name: vendor
+          in: path
+          description: ""
+          required: true
+          schema:
+            type: string
+        - name: username
+          in: path
+          description: ""
+          required: true
+          schema:
+            type: string
+    delete:
+      responses:
+        "204":
+          description: No Content
+          headers: {}
+      summary: Remove user from a vendor or delete service account
+      operationId: Remove user from a vendor or delete service account
+      description: Remove other user or yourself from the vendor, service account will
+        be deleted instead
+      tags: []
+      parameters:
+        - name: vendor
+          in: path
+          description: ""
+          required: true
+          schema:
+            type: string
+        - name: username
+          in: path
+          description: ""
+          required: true
+          schema:
+            type: string
+  "/vendors/{vendor}/invitations/{email}":
+    post:
+      responses:
+        "204":
+          description: No Content
+          headers: {}
+      summary: Invite user to a vendor
+      operationId: Invite user to a vendor
+      description: Sends an email with a link to accept the invitation.
+      tags: []
+      parameters:
+        - name: vendor
+          in: path
+          description: ""
+          required: true
+          schema:
+            type: string
+        - name: email
+          in: path
+          description: ""
+          required: true
+          schema:
+            type: string
+  "/vendors/{vendor}/invitations/{email}/{code}":
+    get:
+      responses:
+        "200":
+          description: OK
+          headers: {}
+          content:
+            text/html:
+              examples:
+                response:
+                  value: ""
+      summary: Accept invitation to a vendor
+      operationId: Accept invitation to a vendor
+      description: Link to this resource is sent to an email.
+      tags: []
+      parameters:
+        - name: vendor
+          in: path
+          description: ""
+          required: true
+          schema:
+            type: string
+        - name: email
+          in: path
+          description: ""
+          required: true
+          schema:
+            type: string
+        - name: code
+          in: path
+          description: verification code
+          required: true
+          schema:
+            type: string
+  "/vendors/{vendor}/credentials":
+    post:
+      responses:
+        "200":
+          description: OK
+          headers: {}
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  username:
+                    type: string
+                  password:
+                    type: string
+                  description:
+                    type: string
+                  createdOn:
+                    type: string
+                example:
+                  username: service.{vendor}.{id}
+                  password: "{password}"
+                  description: Service user for Travis CI
+                  createdOn: ""
+              examples:
+                response:
+                  value:
+                    username: service.{vendor}.{id}
+                    password: "{password}"
+                    description: Service user for Travis CI
+                    createdOn: ""
+      summary: Create service account
+      operationId: Create service account
+      description: Generates a service account which can be used e.g. for continuous
+        integration and returns its username and password.
+      tags: []
+      parameters:
+        - name: vendor
+          in: path
+          description: ""
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+              properties:
+                name:
+                  type: string
+                  description: It can only contain a-z, A-Z, 0-9, and underscore _ and has max
+                    length 64 chars
+                description:
+                  type: string
+                  description: Max length 256 chars
+  "/vendors/{vendor}/users?service={service}&offset={offset}&limit={limit}":
+    get:
+      responses:
+        "200":
+          description: OK
+          headers: {}
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    username:
+                      type: string
+                    description:
+                      type: string
+                    createdOn:
+                      type: string
+                example:
+                  - username: keboola+service
+                    description: Service Account for Travis CI
+                    createdOn: ""
+              examples:
+                response:
+                  value:
+                    - username: keboola+service
+                      description: Service Account for Travis CI
+                      createdOn: ""
+      summary: List users
+      operationId: List users
+      description: Lists all regular users or service accounts of the vendor.
+      tags: []
+      parameters:
+        - name: vendor
+          in: path
+          description: ""
+          required: true
+          schema:
+            type: string
+        - name: service
+          in: path
+          description: list service accounts instead of regular users
+          required: true
+          schema:
+            type: string
+            default: "0"
+        - name: offset
+          in: path
+          description: pagination offset
+          required: true
+          schema:
+            type: string
+            default: "0"
+        - name: limit
+          in: path
+          description: pagination limit
+          required: true
+          schema:
+            type: string
+            default: "1000"
+  "/vendors/{vendor}/user-requests?offset={offset}&limit={limit}":
+    get:
+      responses:
+        "200":
+          description: OK
+          headers: {}
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    username:
+                      type: string
+                    createdOn:
+                      type: string
+                example:
+                  - username: test@keboola.com
+                    createdOn: ""
+              examples:
+                response:
+                  value:
+                    - username: test@keboola.com
+                      createdOn: ""
+      summary: List join requests
+      operationId: List join requests
+      description: Lists requests to join the vendor.
+      tags: []
+      parameters:
+        - name: vendor
+          in: path
+          description: ""
+          required: true
+          schema:
+            type: string
+        - name: offset
+          in: path
+          description: pagination offset
+          required: true
+          schema:
+            type: string
+            default: "0"
+        - name: limit
+          in: path
+          description: pagination limit
+          required: true
+          schema:
+            type: string
+            default: "1000"
+  "/vendors/{vendor}/apps":
+    post:
+      responses:
+        "201":
+          description: Created
+          headers: {}
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/AppModel"
+      summary: Create app
+      operationId: Create app
+      description: >-
+        After the app is created, its id is prefixed by vendor. E.g. if you
+        identify
+
+        the app as `ex-adwords`, its identifier for subsequent API calls will be
+
+        `keboola.ex-adwords`.
+      tags: []
+      parameters:
+        - name: vendor
+          in: path
+          description: vendor under which the app should be created
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: "#/components/schemas/App"
+                - type: object
+                  required:
+                    - id
+                  properties:
+                    id:
+                      type: string
+                      description: Identifier of the app, allowed characters are unaccented letters,
+                        numbers, dashes and underscores. Length should be
+                        between 3 and 30.
+  "/vendors/{vendor}/apps/{app}":
+    patch:
+      responses:
+        "200":
+          description: OK
+          headers: {}
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/AppModel"
+      summary: Update app
+      operationId: Update app
+      description: ""
+      tags: []
+      parameters:
+        - name: vendor
+          in: path
+          description: ""
+          required: true
+          schema:
+            type: string
+        - name: app
+          in: path
+          description: id of the application, it is prefixed by vendor id, e.g.
+            `keboola.ex-adwords`
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/App"
+    delete:
+      responses:
+        "204":
+          description: No Content
+          headers: {}
+      summary: Delete app
+      operationId: Delete app
+      description: ""
+      tags: []
+      parameters:
+        - name: vendor
+          in: path
+          description: ""
+          required: true
+          schema:
+            type: string
+        - name: app
+          in: path
+          description: id of the application, it is prefixed by vendor id, e.g.
+            `keboola.ex-adwords`
+          required: true
+          schema:
+            type: string
+    get:
+      responses:
+        "200":
+          description: OK
+          headers: {}
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/AppModel"
+      summary: Get app detail
+      operationId: Get app detail
+      description: ""
+      tags: []
+      parameters:
+        - name: vendor
+          in: path
+          description: ""
+          required: true
+          schema:
+            type: string
+        - name: app
+          in: path
+          description: ""
+          required: true
+          schema:
+            type: string
+  "/vendors/{vendor}/apps/{app}/deprecate":
+    post:
+      responses:
+        "200":
+          description: OK
+          headers: {}
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/AppModel"
+      summary: Deprecate app
+      operationId: Deprecate app
+      description: >-
+        This call sets `isDeprecated` flag to `true` and `isPublic` to `false`.
+        The app is hidden from the list of new
+
+        extractors / writers in the ui and deprecation warning is shown within list of existing app configurations. In addition
+
+        you can set date of expiration when you want the app to be switched off and replacement to this app if any.
+      tags: []
+      parameters:
+        - name: vendor
+          in: path
+          description: ""
+          required: true
+          schema:
+            type: string
+        - name: app
+          in: path
+          description: ""
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                expiredOn:
+                  type: string
+                  description: date when the app is expected to be shut down, in format YYYY-mm-dd
+                replacementApp:
+                  type: string
+                  description: id of app which is expected to replace this one
+  "/vendors/{vendor}/apps/{app}/icon":
+    post:
+      responses:
+        "200":
+          description: OK
+          headers: {}
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  link:
+                    type: string
+                  expiresIn:
+                    type: string
+                example:
+                  link: https://dev-portal-icons.s3.amazonaws.com/keboola.ex-adwords-v2-64.png?AWSAccessKeyId=%7BaccessKey%7D&Content-Type=image%2Fpng&Expires=1471018587&Signature=%7Bsignature%7D&x-amz-security-token=%7Btoken%7D
+                  expiresIn: "3600"
+              examples:
+                response:
+                  value:
+                    link: https://dev-portal-icons.s3.amazonaws.com/keboola.ex-adwords-v2-64.png?AWSAccessKeyId=%7BaccessKey%7D&Content-Type=image%2Fpng&Expires=1471018587&Signature=%7Bsignature%7D&x-amz-security-token=%7Btoken%7D
+                    expiresIn: "3600"
+      summary: Generate link for icon upload
+      operationId: Generate link for icon upload
+      description: >-
+        API call generates pre-signed url to S3. You can upload e.g. using such
+        curl command:
+
+        `curl -H "Content-Type:image/png" --upload-file file.png "https://...."`
+
+
+        The icon should have dimensions 128x128px or it will be resized after upload.
+      tags: []
+      parameters:
+        - name: vendor
+          in: path
+          description: ""
+          required: true
+          schema:
+            type: string
+        - name: app
+          in: path
+          description: id of the application, it is prefixed by vendor id, e.g.
+            `keboola.ex-adwords`
+          required: true
+          schema:
+            type: string
+  "/vendors/{vendor}/apps/{app}/publish":
+    post:
+      responses:
+        "200":
+          description: OK
+          headers: {}
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/AppModel"
+      summary: Request publishing
+      operationId: Request publishing
+      description: >-
+        This is a request for publishing the app to public listing. It will be
+        sent only if the app has an icon uploaded and all
+
+        these attributes set:
+
+
+        - name
+
+
+        - type
+
+
+        - repository
+
+
+        - shortDescription
+
+
+        - longDescription
+
+
+        - licenseUrl
+
+
+        - documentationUrl
+
+
+        The component will undergo manual review according to [this guidelines](https://developers.keboola.com/extend/publish/#component-review).
+      tags: []
+      parameters:
+        - name: vendor
+          in: path
+          description: ""
+          required: true
+          schema:
+            type: string
+        - name: app
+          in: path
+          description: id of the application, it is prefixed by vendor id, e.g.
+            `keboola.ex-adwords`
+          required: true
+          schema:
+            type: string
+  "/vendors/{vendor}/apps?offset={offset}&limit={limit}":
+    get:
+      responses:
+        "200":
+          description: OK
+          headers: {}
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                    version:
+                      type: number
+                    name:
+                      type: string
+                    type:
+                      type: string
+                    createdOn:
+                      type: string
+                    createdBy:
+                      type: string
+                    isPublic:
+                      type: boolean
+                    legacyUri:
+                      nullable: true
+                    icon:
+                      type: object
+                      properties:
+                        "32":
+                          type: string
+                        "64":
+                          type: string
+                        "128":
+                          type: string
+                example:
+                  - id: keboola.ex-adwords
+                    version: 2
+                    name: Google Adwords Reports
+                    type: extractor
+                    createdOn: 2016-09-09T09:26:15.000Z
+                    createdBy: keboola.dev.portal.test@gmail.com
+                    isPublic: false
+                    legacyUri: null
+                    icon:
+                      "32": https://s3.amazonaws.com/dev-portal-icons/keboola.ex-adwords-v2/1.0.2-32.png
+                      "64": https://s3.amazonaws.com/dev-portal-icons/keboola.ex-adwords-v2/1.0.2-64.png
+                      "128": https://s3.amazonaws.com/dev-portal-icons/keboola.ex-adwords-v2/1.0.2-128.png
+              examples:
+                response:
+                  value:
+                    - id: keboola.ex-adwords
+                      version: 2
+                      name: Google Adwords Reports
+                      type: extractor
+                      createdOn: 2016-09-09T09:26:15.000Z
+                      createdBy: keboola.dev.portal.test@gmail.com
+                      isPublic: false
+                      legacyUri: null
+                      icon:
+                        "32": https://s3.amazonaws.com/dev-portal-icons/keboola.ex-adwords-v2/1.0.2-32.png
+                        "64": https://s3.amazonaws.com/dev-portal-icons/keboola.ex-adwords-v2/1.0.2-64.png
+                        "128": https://s3.amazonaws.com/dev-portal-icons/keboola.ex-adwords-v2/1.0.2-128.png
+      summary: List all vendor apps
+      operationId: List all vendor apps
+      description: ""
+      tags: []
+      parameters:
+        - name: vendor
+          in: path
+          description: ""
+          required: true
+          schema:
+            type: string
+        - name: offset
+          in: path
+          description: pagination offset
+          required: true
+          schema:
+            type: string
+            default: "0"
+        - name: limit
+          in: path
+          description: pagination limit
+          required: true
+          schema:
+            type: string
+            default: "1000"
+  "/vendors/{vendor}/apps/{app}/versions?offset={offset}&limit={limit}":
+    get:
+      responses:
+        "200":
+          description: OK
+          headers: {}
+      summary: List versions
+      operationId: List versions
+      description: ""
+      tags: []
+      parameters:
+        - name: vendor
+          in: path
+          description: ""
+          required: true
+          schema:
+            type: string
+        - name: app
+          in: path
+          description: ""
+          required: true
+          schema:
+            type: string
+        - name: offset
+          in: path
+          description: pagination offset
+          required: true
+          schema:
+            type: string
+            default: "0"
+        - name: limit
+          in: path
+          description: pagination limit
+          required: true
+          schema:
+            type: string
+            default: "1000"
+  "/vendors/{vendor}/apps/{app}/versions/{version}":
+    get:
+      responses:
+        "200":
+          description: OK
+          headers: {}
+      summary: Get version detail
+      operationId: Get version detail
+      description: ""
+      tags: []
+      parameters:
+        - name: vendor
+          in: path
+          description: ""
+          required: true
+          schema:
+            type: string
+        - name: app
+          in: path
+          description: id of the application, it is prefixed by vendor id, e.g.
+            `keboola.ex-adwords`
+          required: true
+          schema:
+            type: string
+        - name: version
+          in: path
+          description: ""
+          required: true
+          schema:
+            type: string
+  "/vendors/{vendor}/apps/{app}/versions/{version}/rollback":
+    post:
+      responses:
+        "201":
+          description: Created
+          headers: {}
+      summary: Rollback version
+      operationId: Rollback version
+      description: Takes settings from chosen version and creates new version with it.
+      tags: []
+      parameters:
+        - name: vendor
+          in: path
+          description: ""
+          required: true
+          schema:
+            type: string
+        - name: app
+          in: path
+          description: ""
+          required: true
+          schema:
+            type: string
+        - name: version
+          in: path
+          description: ""
+          required: true
+          schema:
+            type: string
+  "/vendors/{vendor}/apps/{app}/repository":
+    get:
+      responses:
+        "200":
+          description: OK
+          headers: {}
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  registry:
+                    type: string
+                  repository:
+                    type: string
+                  credentials:
+                    type: object
+                    properties:
+                      username:
+                        type: string
+                      password:
+                        type: string
+                example:
+                  registry: https://061240556736.dkr.ecr.eu-west-1.amazonaws.com
+                  repository: developer-portal/ex-adwords
+                  credentials:
+                    username: AWS
+                    password: pass
+              examples:
+                response:
+                  value:
+                    registry: https://061240556736.dkr.ecr.eu-west-1.amazonaws.com
+                    repository: developer-portal/ex-adwords
+                    credentials:
+                      username: AWS
+                      password: pass
+      summary: Get credentials to ECR repository
+      operationId: Get credentials to ECR repository
+      description: Returns credentials for `docker` commands valid for 12 hours. It
+        initiates the repository if it does not exist.
+      tags: []
+      parameters:
+        - name: vendor
+          in: path
+          description: ""
+          required: true
+          schema:
+            type: string
+        - name: app
+          in: path
+          description: ""
+          required: true
+          schema:
+            type: string
+  "/apps?offset={offset}&limit={limit}":
+    get:
+      responses:
+        "200":
+          description: OK
+          headers: {}
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                    vendor:
+                      type: string
+                    name:
+                      type: string
+                    type:
+                      type: string
+                    shortDescription:
+                      type: string
+                    version:
+                      type: string
+                    icon:
+                      type: object
+                      properties:
+                        "32":
+                          type: string
+                        "64":
+                          type: string
+                        "128":
+                          type: string
+                example:
+                  - id: keboola.ex-adwords
+                    vendor: keboola
+                    name: Google Adwords Reports
+                    type: extractor
+                    shortDescription: Advertise with Google Ads
+                    version: 1.0.2
+                    icon:
+                      "32": https://s3.amazonaws.com/dev-portal-icons/keboola.ex-adwords-v2/1.0.2-32.png
+                      "64": https://s3.amazonaws.com/dev-portal-icons/keboola.ex-adwords-v2/1.0.2-64.png
+                      "128": https://s3.amazonaws.com/dev-portal-icons/keboola.ex-adwords-v2/1.0.2-128.png
+              examples:
+                response:
+                  value:
+                    - id: keboola.ex-adwords
+                      vendor: keboola
+                      name: Google Adwords Reports
+                      type: extractor
+                      shortDescription: Advertise with Google Ads
+                      version: 1.0.2
+                      icon:
+                        "32": https://s3.amazonaws.com/dev-portal-icons/keboola.ex-adwords-v2/1.0.2-32.png
+                        "64": https://s3.amazonaws.com/dev-portal-icons/keboola.ex-adwords-v2/1.0.2-64.png
+                        "128": https://s3.amazonaws.com/dev-portal-icons/keboola.ex-adwords-v2/1.0.2-128.png
+      summary: List published apps
+      operationId: List published apps
+      description: Shows all apps having flags `isPublic` set to `true`.
+      tags: []
+      parameters:
+        - name: offset
+          in: path
+          description: pagination offset
+          required: true
+          schema:
+            type: string
+            default: "0"
+        - name: limit
+          in: path
+          description: pagination limit
+          required: true
+          schema:
+            type: string
+            default: "1000"
+  "/apps/{app}":
+    get:
+      responses:
+        "200":
+          description: OK
+          headers: {}
+      summary: Get app detail
+      operationId: Get app detail
+      description: Shows the app if its flag `isPublic` is set to `true`
+      tags: []
+      parameters:
+        - name: app
+          in: path
+          description: ""
+          required: true
+          schema:
+            type: string
+  "/vendors?offset={offset}&limit={limit}":
+    get:
+      responses:
+        "200":
+          description: OK
+          headers: {}
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                    name:
+                      type: string
+                    address:
+                      type: string
+                    email:
+                      type: string
+                    type:
+                      type: string
+                    projectUrl:
+                      type: string
+                    isTrusted:
+                      type: boolean
+                example:
+                  - id: keboola
+                    name: Keboola
+                    address: Křižíkova 488/115, Prague, CZ
+                    email: support@keboola.com
+                    type: other
+                    projectUrl: https://connection.keboola.com/admin/projects/313
+                    isTrusted: true
+              examples:
+                response:
+                  value:
+                    - id: keboola
+                      name: Keboola
+                      address: Křižíkova 488/115, Prague, CZ
+                      email: support@keboola.com
+                      type: other
+                      projectUrl: https://connection.keboola.com/admin/projects/313
+                      isTrusted: true
+      summary: List vendors
+      operationId: List vendors
+      description: ""
+      tags: []
+      parameters:
+        - name: offset
+          in: path
+          description: pagination offset
+          required: true
+          schema:
+            type: string
+            default: "0"
+        - name: limit
+          in: path
+          description: pagination limit
+          required: true
+          schema:
+            type: string
+            default: "1000"
+  /stacks:
+    get:
+      responses:
+        "200":
+          description: OK
+          headers: {}
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+                example:
+                  - connection.keboola.com
+                  - connection-eu-west-1.keboola.com
+              examples:
+                response:
+                  value:
+                    - connection.keboola.com
+                    - connection-eu-west-1.keboola.com
+      summary: List stacks
+      operationId: List stacks
+      description: ""
+      tags: []
+  "/admin/users?offset={offset}&limit={limit}":
+    get:
+      responses:
+        "200":
+          description: OK
+          headers: {}
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    username:
+                      type: string
+                    name:
+                      type: string
+                    createdOn:
+                      type: string
+                    vendors:
+                      type: array
+                      items:
+                        type: string
+                example:
+                  - username: test@keboola.com
+                    name: Test User
+                    createdOn: ""
+                    vendors:
+                      - keboola
+              examples:
+                response:
+                  value:
+                    - username: test@keboola.com
+                      name: Test User
+                      createdOn: ""
+                      vendors:
+                        - keboola
+      summary: List users
+      operationId: List users
+      description: List all user accounts
+      tags: []
+      parameters:
+        - name: offset
+          in: path
+          description: pagination offset
+          required: true
+          schema:
+            type: string
+            default: "0"
+        - name: limit
+          in: path
+          description: pagination limit
+          required: true
+          schema:
+            type: string
+            default: "1000"
+  "/admin/users/{username}/mfa":
+    delete:
+      responses:
+        "204":
+          description: No Content
+          headers: {}
+      summary: Disable user MFA
+      operationId: Disable user MFA
+      description: ""
+      tags: []
+      parameters:
+        - name: username
+          in: path
+          description: ""
+          required: true
+          schema:
+            type: string
+  "/admin/users/{username}":
+    delete:
+      responses:
+        "204":
+          description: No Content
+          headers: {}
+      summary: Delete user
+      operationId: Delete user
+      description: ""
+      tags: []
+      parameters:
+        - name: username
+          in: path
+          description: ""
+          required: true
+          schema:
+            type: string
+  "/admin/users/{username}/vendors/{vendor}":
+    post:
+      responses:
+        "204":
+          description: No Content
+          headers: {}
+      summary: Add user to a vendor
+      operationId: Add user to a vendor
+      description: It will send email confirmation to a user.
+      tags: []
+      parameters:
+        - name: username
+          in: path
+          description: ""
+          required: true
+          schema:
+            type: string
+        - name: vendor
+          in: path
+          description: ""
+          required: true
+          schema:
+            type: string
+    delete:
+      responses:
+        "204":
+          description: No Content
+          headers: {}
+      summary: Remove user from a vendor
+      operationId: Remove user from a vendor
+      description: It will send email confirmation to a user.
+      tags: []
+      parameters:
+        - name: username
+          in: path
+          description: ""
+          required: true
+          schema:
+            type: string
+        - name: vendor
+          in: path
+          description: ""
+          required: true
+          schema:
+            type: string
+  "/admin/users/{username}/admin":
+    post:
+      responses:
+        "204":
+          description: No Content
+          headers: {}
+      summary: Make user admin
+      operationId: Make user admin
+      description: ""
+      tags: []
+      parameters:
+        - name: username
+          in: path
+          description: ""
+          required: true
+          schema:
+            type: string
+    delete:
+      responses:
+        "204":
+          description: No Content
+          headers: {}
+      summary: Remove admin privilege
+      operationId: Remove admin privilege
+      description: ""
+      tags: []
+      parameters:
+        - name: username
+          in: path
+          description: ""
+          required: true
+          schema:
+            type: string
+  /admin/apps:
+    get:
+      responses:
+        "200":
+          description: OK
+          headers: {}
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                    version:
+                      type: number
+                    name:
+                      type: string
+                    type:
+                      type: string
+                    createdOn:
+                      type: string
+                    createdBy:
+                      type: string
+                example:
+                  - id: ag-forecastio
+                    version: 1
+                    name: Forecast.io Augmentation
+                    type: extractor
+                    createdOn: 2016-09-26T16:02:57.000Z
+                    createdBy: support@keboola.com
+              examples:
+                response:
+                  value:
+                    - id: ag-forecastio
+                      version: 1
+                      name: Forecast.io Augmentation
+                      type: extractor
+                      createdOn: 2016-09-26T16:02:57.000Z
+                      createdBy: support@keboola.com
+      summary: List apps
+      operationId: List apps
+      description: ""
+      tags: []
+  "/admin/apps/{app}":
+    get:
+      responses:
+        "200":
+          description: OK
+          headers: {}
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/AppModel"
+      summary: Get app detail
+      operationId: Get app detail
+      description: ""
+      tags: []
+      parameters:
+        - name: app
+          in: path
+          description: ""
+          required: true
+          schema:
+            type: string
+    patch:
+      responses:
+        "200":
+          description: OK
+          headers: {}
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/AppModel"
+      summary: Update app
+      operationId: Update app
+      description: Allows to update apps across vendors
+      tags: []
+      parameters:
+        - name: app
+          in: path
+          description: id of the application, it is prefixed by vendor id, e.g.
+            `keboola.ex-adwords`
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: Do not use the word `extractor` or `writer` in your app
+                type:
+                  type: object
+                  properties:
+                    type:
+                      type: string
+                      enum:
+                        - extractor
+                        - application
+                        - writer
+                        - processor
+                        - code-pattern
+                        - other
+                  description: Component type
+                repository:
+                  type: object
+                  properties:
+                    type:
+                      type: string
+                      enum:
+                        - dockerhub
+                        - quay
+                        - ecr
+                        - builder
+                    uri:
+                      type: string
+                      description: Image uri in the repository, e.g. `keboola/adwords-extractor`
+                    tag:
+                      type: string
+                      description: Tag of the image in the repository; typically `latest` or `master`
+                        or `1.0.0`
+                    options:
+                      type: object
+                      properties:
+                        username:
+                          type: string
+                          description: For private repositories
+                        "#password":
+                          type: string
+                          description: For private repositories
+                        server:
+                          type: string
+                          description: Custom server for private DockerHub
+                        region:
+                          type: string
+                          description: AWS region for ECR repository
+                      description: additional settings for specific repositories
+                    digest:
+                      type: string
+                      description: image digest, obtained automatically from repository after update
+                        of repository settings
+                shortDescription:
+                  type: string
+                  description: One sentence describing your app or the app you are integrating
+                longDescription:
+                  type: string
+                  description: Markdown or a link to a markdown document describing what the
+                    component does (shown on the application intro page)
+                licenseUrl:
+                  type: string
+                  description: Can be included in your public source repository
+                documentationUrl:
+                  type: string
+                  description: Instructions to help end-user configure the application (linked
+                    from application configuration page) and payment information
+                    (if any)
+                sourceCodeUrl:
+                  type: string
+                  description: Link to app's source code (public or private, it is mainly for
+                    app's authors)
+                encryption:
+                  type: boolean
+                  description: All parameter attributes with keys prefixed by `#` will be
+                    encrypted. If you pass sensitive data in configuration
+                    (credentials, tokens), it is encouraged to turn the
+                    encryption on
+                network:
+                  type: string
+                  enum:
+                    - none
+                    - bridge
+                  description: Type of connection to outer network
+                defaultBucket:
+                  type: boolean
+                  description: All tables should be uploaded to a pre-generated bucket
+                defaultBucketStage:
+                  type: string
+                  enum:
+                    - in
+                    - out
+                uiOptions:
+                  type: array
+                  items: {}
+                  description: Which UI helpers to use
+                imageParameters:
+                  type: object
+                  properties: {}
+                  description: JSON object with arbitrary parameters passed to the application.
+                    They cannot be modified by the end-user. The typical use for
+                    this section are global application parameters (such as
+                    token, URL, version of your API).
+                stackParameters:
+                  type: object
+                  properties: {}
+                  description: JSON object with arbitrary parameters passed to the specific stacks
+                    of the application. Should contain keys of stack name with
+                    the parameters.
+                testConfiguration:
+                  type: object
+                  properties: {}
+                  description: JSON configuration to test the application
+                configurationSchema:
+                  type: object
+                  properties: {}
+                  description: JSON schema describing the configuration
+                configurationRowSchema:
+                  type: object
+                  properties: {}
+                  description: JSON schema describing the configuration row
+                configurationDescription:
+                  type: string
+                  description: Markdown explaining the configuration. Use headlines level 3 or
+                    higher (h3, h4, …)
+                emptyConfiguration:
+                  type: object
+                  properties: {}
+                  description: Default configuration
+                emptyConfigurationRow:
+                  type: object
+                  properties: {}
+                  description: Default configuration for row
+                actions:
+                  type: array
+                  items: {}
+                  description: List of supported actions
+                fees:
+                  type: boolean
+                  description: Using the component in KBC implies additional fees
+                limits:
+                  type: string
+                  description: Description of service or usage limits. Define what is maximum
+                    expected usage of your component. This may vary depending on
+                    the memory/time limits, API usage limits and other factors.
+                logger:
+                  type: string
+                  enum:
+                    - standard
+                    - gelf
+                  description: Specify a way to log events from your application
+                loggerConfiguration:
+                  type: object
+                  properties: {}
+                  description: "Additional configuration for logger. Format for `gelf` logger
+                    looks like `{transport: 'tcp'}`"
+                stagingStorageInput:
+                  type: string
+                  enum:
+                    - local
+                    - s3
+                    - none
+                vendor:
+                  type: string
+                forwardToken:
+                  type: boolean
+                forwardTokenDetails:
+                  type: boolean
+                injectEnvironment:
+                  type: boolean
+                complexity:
+                  type: string
+                  enum:
+                    - easy
+                    - medium
+                    - hard
+                category:
+                  type: string
+                  description: "**Deprecated**"
+                categories:
+                  type: array
+                  items: {}
+                  description: List of categories
+                requiredMemory:
+                  type: string
+                processTimeout:
+                  type: number
+                features:
+                  type: array
+                  items: {}
+                  description: List of feature flags
+                legacyUri:
+                  type: string
+                configurationFormat:
+                  type: string
+                  enum:
+                    - json
+                    - yaml
+                isPublic:
+                  type: boolean
+                  description: Flag setting whether the app should be publicly visible
+                permissions:
+                  type: array
+                  items: {}
+                  description: List of specific permissions for the app. You may choose specific
+                    KBC stacks
+  "/admin/apps/{app}/publish":
+    post:
+      responses:
+        "200":
+          description: OK
+          headers: {}
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/AppModel"
+      summary: Approve app publishing
+      operationId: Approve app publishing
+      description: ""
+      tags: []
+      parameters:
+        - name: app
+          in: path
+          description: ""
+          required: true
+          schema:
+            type: string
+  "/admin/apps/{app}/reject":
+    post:
+      responses:
+        "200":
+          description: OK
+          headers: {}
+          content:
+            "*/*":
+              schema:
+                $ref: "#/components/schemas/AppModel"
+      summary: Reject app publishing
+      operationId: Reject app publishing
+      description: ""
+      tags: []
+      parameters:
+        - name: app
+          in: path
+          description: ""
+          required: true
+          schema:
+            type: string
+  "/admin/changes?since={since}&until={until}&appId={appId}":
+    get:
+      responses:
+        "200":
+          description: OK
+          headers: {}
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                    createdOn:
+                      type: string
+                    createdBy:
+                      type: string
+                    changes:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          attribute:
+                            type: string
+                          oldValue:
+                            nullable: true
+                          newValue:
+                            type: string
+                          description:
+                            type: string
+                        required:
+                          - attribute
+                          - oldValue
+                          - newValue
+                          - description
+                  required:
+                    - id
+                    - createdOn
+                    - createdBy
+                    - changes
+                example:
+                  - id: test.test-app
+                    createdOn: 2017-02-22T15:59:22.000Z
+                    createdBy: upload
+                    changes:
+                      - attribute: icon32
+                        oldValue: null
+                        newValue: test.test-app/32/2.png
+                        description: Attribute icon32 changed
+                      - attribute: icon64
+                        oldValue: null
+                        newValue: test.test-app/64/2.png
+                        description: Attribute icon64 changed
+                  - id: test.test-app
+                    createdOn: 2017-02-22T15:50:30.000Z
+                    createdBy: keboola.dev.portal.test@gmail.com
+                    changes:
+                      - attribute: id
+                        oldValue: null
+                        newValue: test.test-app
+                        description: App test.test-app created
+              examples:
+                response:
+                  value:
+                    - id: test.test-app
+                      createdOn: 2017-02-22T15:59:22.000Z
+                      createdBy: upload
+                      changes:
+                        - attribute: icon32
+                          oldValue: null
+                          newValue: test.test-app/32/2.png
+                          description: Attribute icon32 changed
+                        - attribute: icon64
+                          oldValue: null
+                          newValue: test.test-app/64/2.png
+                          description: Attribute icon64 changed
+                    - id: test.test-app
+                      createdOn: 2017-02-22T15:50:30.000Z
+                      createdBy: keboola.dev.portal.test@gmail.com
+                      changes:
+                        - attribute: id
+                          oldValue: null
+                          newValue: test.test-app
+                          description: App test.test-app created
+      summary: List app changes
+      operationId: List app changes
+      description: Returns list of last changes across all apps or specified app only.
+      tags: []
+      parameters:
+        - name: since
+          in: path
+          description: Date in YYYY-MM-DD format, default is `-24 hours`
+          required: true
+          schema:
+            type: string
+        - name: until
+          in: path
+          description: Date in YYYY-MM-DD format, default is `now`
+          required: true
+          schema:
+            type: string
+        - name: appId
+          in: path
+          description: Return changes for the specified app only
+          required: true
+          schema:
+            type: string
+  "/admin/vendors?offset={offset}&limit={limit}":
+    get:
+      responses:
+        "200":
+          description: OK
+          headers: {}
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                    name:
+                      type: string
+                    address:
+                      type: string
+                    email:
+                      type: string
+                    type:
+                      type: string
+                    projectUrl:
+                      type: string
+                    isPublic:
+                      type: boolean
+                    isApproved:
+                      type: boolean
+                    isTrusted:
+                      type: boolean
+                example:
+                  - id: keboola
+                    name: Keboola
+                    address: Křižíkova 488/115, Prague, CZ
+                    email: support@keboola.com
+                    type: other
+                    projectUrl: https://connection.keboola.com/admin/projects/313
+                    isPublic: true
+                    isApproved: true
+                    isTrusted: true
+              examples:
+                response:
+                  value:
+                    - id: keboola
+                      name: Keboola
+                      address: Křižíkova 488/115, Prague, CZ
+                      email: support@keboola.com
+                      type: other
+                      projectUrl: https://connection.keboola.com/admin/projects/313
+                      isPublic: true
+                      isApproved: true
+                      isTrusted: true
+      summary: List vendors
+      operationId: List vendors
+      description: ""
+      tags: []
+      parameters:
+        - name: offset
+          in: path
+          description: pagination offset
+          required: true
+          schema:
+            type: string
+            default: "0"
+        - name: limit
+          in: path
+          description: pagination limit
+          required: true
+          schema:
+            type: string
+            default: "1000"
+  /admin/vendors:
+    post:
+      responses:
+        "201":
+          description: Created
+          headers: {}
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VendorModel"
+              examples:
+                response:
+                  value:
+                    id: temp_id
+                    name: Company ltd.
+                    address: 410 Terry Ave. North, Seattle, WA
+                    email: info@company.com
+                    type: other
+                    projectUrl: https://connection.keboola.com/admin/projects/313
+                    isTrusted: true
+      summary: Create a vendor
+      operationId: Create a vendor
+      description: ""
+      tags: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - id
+                - name
+                - address
+                - email
+              properties:
+                id:
+                  type: string
+                  description: Vendor id, it will be used as a prefix for app ids. Max length is
+                    32.
+                name:
+                  type: string
+                  description: Vendor name, max length 128
+                address:
+                  type: string
+                  description: Vendor address
+                email:
+                  type: string
+                  description: Contact email
+                projectUrl:
+                  type: string
+                  description: Url to test project in KBC
+  "/admin/vendors/{vendor}":
+    patch:
+      responses:
+        "200":
+          description: OK
+          headers: {}
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VendorModel"
+              examples:
+                response:
+                  value:
+                    id: temp_id
+                    name: Company ltd.
+                    address: 410 Terry Ave. North, Seattle, WA
+                    email: info@company.com
+                    type: other
+                    projectUrl: https://connection.keboola.com/admin/projects/313
+                    isTrusted: true
+      summary: Update a vendor
+      operationId: Update a vendor
+      description: ""
+      tags: []
+      parameters:
+        - name: vendor
+          in: path
+          description: ""
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                address:
+                  type: string
+                email:
+                  type: string
+                projectUrl:
+                  type: string
+                isPublic:
+                  type: string
+                isApproved:
+                  type: string
+                isTrusted:
+                  type: string
+                type:
+                  type: string
+                  enum:
+                    - other
+                    - keboola
+    delete:
+      responses:
+        "204":
+          description: No Content
+          headers: {}
+      summary: Delete a vendor
+      operationId: Delete a vendor
+      description: ""
+      tags: []
+  "/admin/vendors/{vendor}/approve":
+    post:
+      responses:
+        "204":
+          description: No Content
+          headers: {}
+      summary: Approve vendor
+      operationId: Approve vendor
+      description: ""
+      tags: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                newId:
+                  type: string
+                  description: New vendor id, if you want to rename current temporary id assigned
+                    by the portal
+tags: []
+servers:
+  - url: https://apps-api.keboola.com
+components:
+  requestBodies:
+    Vendor:
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Vendor"
+  schemas:
+    Auth: {}
+    Vendor:
+      type: object
+      required:
+        - name
+        - address
+        - email
+      properties:
+        name:
+          type: string
+        address:
+          type: string
+        email:
+          type: string
+        projectUrl:
+          type: string
+    VendorModel:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        address:
+          type: string
+        email:
+          type: string
+        type:
+          type: string
+        projectUrl:
+          type: string
+        isTrusted:
+          type: boolean
+      example:
+        id: temp_id
+        name: Company ltd.
+        address: 410 Terry Ave. North, Seattle, WA
+        email: info@company.com
+        type: other
+        projectUrl: https://connection.keboola.com/admin/projects/313
+        isTrusted: true
+    App:
+      type: object
+      required:
+        - name
+        - type
+      properties:
+        name:
+          type: string
+          description: Do not use the word `extractor` or `writer` in your app
+        type:
+          type: object
+          properties:
+            type:
+              type: string
+              enum:
+                - extractor
+                - application
+                - writer
+                - processor
+                - code-pattern
+                - other
+          description: Component type
+        repository:
+          type: object
+          properties:
+            type:
+              type: string
+              enum:
+                - dockerhub
+                - quay
+                - builder
+                - ecr
+            uri:
+              type: string
+              description: Image uri in the repository, e.g. `keboola/adwords-extractor`
+            tag:
+              type: string
+              description: Tag of the image in the repository; typically `latest` or `master`
+                or `1.0.0`
+            options:
+              type: object
+              properties:
+                username:
+                  type: string
+                  description: For private repositories
+                "#password":
+                  type: string
+                  description: For private repositories
+                server:
+                  type: string
+                  description: Custom server for private DockerHub
+                region:
+                  type: string
+                  description: AWS region for ECR repository
+              description: additional settings for specific repositories
+        shortDescription:
+          type: string
+          description: One sentence describing your app or the app you are integrating
+        longDescription:
+          type: string
+          description: Markdown describing what the component does (shown on the
+            application intro page)
+        licenseUrl:
+          type: string
+          description: Can be included in your public source repository
+        documentationUrl:
+          type: string
+          description: Instructions to help end-user configure the application (linked
+            from application configuration page) and payment information (if
+            any)
+        sourceCodeUrl:
+          type: string
+          description: Link to app's source code (public or private, it is mainly for
+            app's authors)
+        encryption:
+          type: boolean
+          description: All parameter attributes with keys prefixed by `#` will be
+            encrypted. If you pass sensitive data in configuration (credentials,
+            tokens), it is encouraged to turn the encryption on
+        defaultBucket:
+          type: boolean
+          description: All tables should be uploaded to a pre-generated bucket
+        network:
+          type: string
+          enum:
+            - none
+            - bridge
+          description: Type of connection to outer network
+        defaultBucketStage:
+          type: string
+          enum:
+            - in
+            - out
+        uiOptions:
+          type: array
+          items: {}
+          description: Which UI helpers to use
+        imageParameters:
+          type: object
+          properties: {}
+          description: JSON object with arbitrary parameters passed to the application.
+            They cannot be modified by the end-user. The typical use for this
+            section are global application parameters (such as token, URL,
+            version of your API).
+        stackParameters:
+          type: object
+          properties: {}
+          description: JSON object with arbitrary parameters passed to the specific stacks
+            of the application. Should contain keys of stack name with the
+            parameters.
+        testConfiguration:
+          type: object
+          properties: {}
+          description: JSON configuration to test the application
+        configurationSchema:
+          type: object
+          properties: {}
+          description: JSON schema describing the configuration
+        configurationRowSchema:
+          type: object
+          properties: {}
+          description: JSON schema describing the configuration
+        configurationDescription:
+          type: string
+          description: Markdown explaining the configuration. Use headlines level 3 or
+            higher (h3, h4, …)
+        emptyConfiguration:
+          type: object
+          properties: {}
+          description: Default configuration
+        emptyConfigurationRow:
+          type: object
+          properties: {}
+          description: Default configuration for row
+        actions:
+          type: array
+          items: {}
+          description: List of supported sync actions
+        fees:
+          type: boolean
+          description: Using the component in KBC implies additional fees
+        limits:
+          type: string
+          description: Description of service or usage limits. Define what is maximum
+            expected usage of your component. This may vary depending on the
+            memory/time limits, API usage limits and other factors.
+        logger:
+          type: string
+          enum:
+            - standard
+            - gelf
+          description: Specify a way to log events from your application
+        loggerConfiguration:
+          type: object
+          properties: {}
+          description: "Additional configuration for logger. Format for `gelf` logger
+            looks like `{transport: 'tcp'}`"
+        stagingStorageInput:
+          type: string
+          enum:
+            - abs
+            - local
+            - none
+            - s3
+            - workspace-abs
+            - workspace-exasol
+            - workspace-redshift
+            - workspace-snowflake
+            - workspace-synapse
+            - workspace-teradata
+            - workspace-bigquery
+        stagingStorageOutput:
+          type: string
+          enum:
+            - local
+            - none
+            - workspace-abs
+            - workspace-exasol
+            - workspace-redshift
+            - workspace-snowflake
+            - workspace-synapse
+            - workspace-teradata
+            - workspace-bigquery
+        permissions:
+          type: array
+          items: {}
+          description: List of specific permissions for the app. You may choose specific
+            KBC stacks
+    AppModel: {}
+    Public_API: {}
+    Admin_Users: {}
+    Admin_Apps: {}
+    Admin_AppsModel:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        version:
+          type: number
+        type:
+          type: string
+        repository:
+          type: object
+          properties:
+            type:
+              type: string
+            uri:
+              type: string
+            tag:
+              type: string
+            digest:
+              type: string
+        shortDescription:
+          type: string
+        longDescription:
+          type: string
+        icon:
+          type: object
+          properties:
+            "32":
+              type: string
+            "64":
+              type: string
+            "128":
+              type: string
+        vendor:
+          type: object
+          properties:
+            id:
+              type: string
+            name:
+              type: string
+            address:
+              type: string
+            email:
+              type: string
+        licenseUrl:
+          type: string
+        documentationUrl:
+          type: string
+        sourceCodeUrl:
+          type: string
+        requiredMemory:
+          nullable: true
+        processTimeout:
+          nullable: true
+        features:
+          type: array
+          items: {}
+        encryption:
+          type: boolean
+        network:
+          type: string
+        defaultBucket:
+          type: boolean
+        defaultBucketStage:
+          type: string
+        forwardToken:
+          type: boolean
+        forwardTokenDetails:
+          type: boolean
+        injectEnvironment:
+          type: boolean
+        complexity:
+          type: string
+        category:
+          nullable: true
+        categories:
+          type: array
+          items: {}
+        uiOptions:
+          type: array
+          items:
+            type: string
+        imageParameters:
+          type: object
+          properties: {}
+        stackParameters:
+          type: object
+          properties: {}
+        testConfiguration:
+          type: object
+          properties: {}
+        configurationSchema:
+          type: object
+          properties: {}
+        configurationRowSchema:
+          type: object
+          properties: {}
+        configurationDescription:
+          nullable: true
+        configurationFormat:
+          type: string
+        emptyConfiguration:
+          type: object
+          properties: {}
+        emptyConfigurationRow:
+          type: object
+          properties: {}
+        actions:
+          type: array
+          items: {}
+        fees:
+          type: boolean
+        limits:
+          nullable: true
+        logger:
+          type: string
+        loggerConfiguration:
+          type: object
+          properties: {}
+        stagingStorageInput:
+          type: string
+        createdOn:
+          type: string
+        createdBy:
+          type: string
+        isPublic:
+          type: boolean
+        isPublished:
+          type: boolean
+        permissions:
+          type: array
+          items:
+            type: object
+            properties:
+              stack:
+                type: string
+      example:
+        id: keboola.ex-adwords
+        name: Google Adwords Reports
+        version: 2
+        type: extractor
+        repository:
+          type: quay
+          uri: https://quay.io/repository/keboola/adwords-extractor
+          tag: latest
+          digest: sha_digest
+        shortDescription: Advertise with Google Ads
+        longDescription: This extractor allows you to download Google AdWords reports
+          defined by AWQL queries.
+        icon:
+          "32": https://s3.amazonaws.com/dev-portal-icons/keboola.ex-adwords-v2/1.0.2-32.png
+          "64": https://s3.amazonaws.com/dev-portal-icons/keboola.ex-adwords-v2/1.0.2-64.png
+          "128": https://s3.amazonaws.com/dev-portal-icons/keboola.ex-adwords-v2/1.0.2-128.png
+        vendor:
+          id: keboola
+          name: Keboola
+          address: Křižíkova 488/115, Praha
+          email: support@keboola.com
+        licenseUrl: https://github.com/keboola/adwords-extractor/LICENSE
+        documentationUrl: https://github.com/keboola/adwords-extractor/README
+        sourceCodeUrl: https://github.com/keboola/adwords-extractor
+        requiredMemory: null
+        processTimeout: null
+        features: []
+        encryption: true
+        network: bridge
+        defaultBucket: false
+        defaultBucketStage: in
+        forwardToken: false
+        forwardTokenDetails: false
+        injectEnvironment: false
+        complexity: easy
+        category: null
+        categories: []
+        uiOptions:
+          - genericUI
+          - genericDockerUI-authorization
+        imageParameters: {}
+        stackParameters: {}
+        testConfiguration: {}
+        configurationSchema: {}
+        configurationRowSchema: {}
+        configurationDescription: null
+        configurationFormat: json
+        emptyConfiguration: {}
+        emptyConfigurationRow: {}
+        actions: []
+        fees: false
+        limits: null
+        logger: standard
+        loggerConfiguration: {}
+        stagingStorageInput: local
+        createdOn: 2016-09-09T09:26:15.000Z
+        createdBy: keboola.dev.portal.test@gmail.com
+        isPublic: false
+        isPublished: true
+        permissions:
+          - stack: connection.keboola.com
+    Admin_Vendors: {}
