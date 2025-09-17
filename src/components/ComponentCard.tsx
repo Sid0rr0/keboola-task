@@ -1,3 +1,28 @@
-export function ComponentCard() {
-  return <div>ComponentCard</div>
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card'
+import { Component } from '~/types'
+
+export function ComponentCard(component: Component) {
+  return (
+    <Card>
+      <CardHeader className="flex flex-row items-center gap-2">
+        {component?.icon?.['32'] && (
+          <img src={component.icon['32']} alt={component.name} className="size-8 m-0" />
+        )}
+        <CardTitle className="w-max">{component.name}</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <p>{component.shortDescription}</p>
+        <ul className="flex gap-2">
+          {component.categories.map(category => (
+            <li key={category} className="bg-muted px-4 py-1 rounded-2xl">{category}</li>
+          ))}
+        </ul>
+      </CardContent>
+    </Card>
+  )
 }
