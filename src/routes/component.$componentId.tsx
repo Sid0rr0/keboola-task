@@ -27,11 +27,22 @@ function RouteComponent() {
           )
         </span>
       </div>
-      <ul className="flex gap-2 mt-auto">
-        {data.categories.map(category => (
-          <li key={category} className="bg-muted px-4 py-1 rounded-2xl">{category}</li>
-        ))}
-      </ul>
+      <div>
+        Type:
+        {' '}
+        <span className="bg-blue-200 px-4 py-1 rounded-2xl">
+          {data.type}
+        </span>
+      </div>
+      <div>
+        Categories:
+        {' '}
+        {data.categories.length > 0
+          ? data.categories.map(category => (
+              <span key={category} className="bg-muted px-4 py-1 rounded-2xl mr-2">{category}</span>
+            ))
+          : <span>No categories</span>}
+      </div>
       <p>{data.shortDescription}</p>
 
       <h2 className="text-xl font-semibold">Long Description:</h2>

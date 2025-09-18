@@ -23,7 +23,8 @@ export function ComponentCard(component: Component) {
       </CardHeader>
       <CardContent className="flex flex-col flex-1 gap-2 justify-between">
         <p>{component.shortDescription}</p>
-        <ul className="flex gap-2 mt-auto">
+        <ul className="flex items-center gap-2 mt-auto">
+          <li className="bg-blue-200 px-4 py-1 rounded-2xl">{component.type}</li>
           {component.categories.map(category => (
             <li key={category} className="bg-muted px-4 py-1 rounded-2xl">{category}</li>
           ))}

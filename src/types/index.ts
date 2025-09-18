@@ -6,7 +6,7 @@ import type { components } from './schema.tsx'
 
 // export type Component = components['schemas']['App']
 // export type Component = AppsResponsePartial['items'][number] & { id: string } & { icon: Record<string, string> , null } & { categories: string[] }
-export type Component = components['schemas']['App'] & { id: string } & { icon: Record<string, string> | null } & { categories: string[] } & { version: string }
+export type Component = components['schemas']['App'] & { id: string } & { icon: Record<string, string> | null } & { categories: string[] } & { version: string } & { type: typeof ComponentTypes[number] | undefined }
 
-export type ComponentType = 'extractor' | 'application' | 'writer' | 'processor' | 'code-pattern' | 'other'
+// export type ComponentType = 'extractor' | 'application' | 'writer' | 'processor' | 'code-pattern' | 'other'
 export const ComponentTypes = ['extractor', 'application', 'writer', 'processor', 'code-pattern', 'other'] as const
