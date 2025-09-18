@@ -6,4 +6,4 @@ import type { components } from './schema.tsx'
 
 // export type Component = components['schemas']['App']
 // export type Component = AppsResponsePartial['items'][number] & { id: string } & { icon: Record<string, string> | null } & { categories: string[] }
-export type Component = components['schemas']['App'] & { id: string } & { icon: Record<string, string> | null } & { categories: string[] }
+export type Component = components['schemas']['App'] & { id: string } & { icon: Record<string, string> | null } & { categories: string[] } & { version: string }
