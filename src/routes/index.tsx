@@ -1,10 +1,12 @@
-import { Suspense } from 'react'
+import { Suspense, useEffect, useMemo, useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
-import { useSuspenseQuery } from '@tanstack/react-query'
+import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { componentsQueryOptions } from '@/utils/components'
 import { ComponentCard } from '~/components/ComponentCard'
 import { Pagination } from '~/components/Pagination'
 import { ComponentsSkeleton } from '~/components/Skeleton'
+import { useComponentStore } from '@/stores/components'
+import { Input } from '~/components/ui/input'
 
 type ComponentSearch = {
   page: number
@@ -31,30 +33,97 @@ export const Route = createFileRoute('/')({
 function Home() {
   const { page } = Route.useSearch()
 
+  const componentsQuery = useQuery(
+    componentsQueryOptions(0, 1000),
+  )
+
+  const allComponents = useComponentStore(state => state.allComponents)
+  const shouldFetchPage = allComponents.length === 0
+
+  useEffect(() => {
+    if (componentsQuery.data) {
+      useComponentStore.setState({ allComponents: componentsQuery.data })
+    }
+  }, [componentsQuery.data])
+
+  const totalPages = useMemo(() => {
+    return Math.ceil((allComponents?.length || 0) / PAGE_SIZE)
+  }, [allComponents])
+
+  const [searchTerm, setSearchTerm] = useState('')
+
   return (
     <div className="mx-8 lg:mx-16 py-4 flex flex-col gap-4">
-      <h1 className="text-2xl font-bold">Components</h1>
-      <Suspense fallback={<ComponentsSkeleton />}>
-        <ComponentGrid page={page} />
-      </Suspense>
+      <div className="flex gap-2 justify-between">
+        <h1 className="text-2xl font-bold">Components</h1>
+        <div className="flex flex-col items-center gap-2">
+          <Input
+            type="text"
+            placeholder="Search components..."
+            value={searchTerm}
+            onChange={e => setSearchTerm(e.target.value)}
+            className="border border-gray-300 rounded px-2 py-1"
+            disabled={componentsQuery.isLoading}
+          />
+        </div>
+      </div>
+      {shouldFetchPage
+        ? (
+            <Suspense fallback={<ComponentsSkeleton />}>
+              <ComponentGrid page={page} searchTerm={searchTerm} />
+            </Suspense>
+          )
+        : (
+            <ComponentGrid page={page} searchTerm={searchTerm} />
+          )}
       <Pagination
         currentPage={page}
-        totalPages={1000}
+        totalPages={totalPages || 100}
       />
     </div>
   )
 }
 
-function ComponentGrid({ page }: { page: number }) {
-  const componentsQuery = useSuspenseQuery(
-    componentsQueryOptions((page - 1) * PAGE_SIZE, PAGE_SIZE),
-  )
+function ComponentGrid({ page, searchTerm }: { page: number, searchTerm: string }) {
+  const allComponents = useComponentStore(s => s.allComponents)
+
+  const { data: pageData } = allComponents.length === 0
+    ? useSuspenseQuery(componentsQueryOptions((page - 1) * PAGE_SIZE, PAGE_SIZE))
+    : { data: allComponents }
+
+  const componentsToUse = allComponents.length > 0
+    ? allComponents
+    : pageData ?? []
+
+  const filteredComponents = useMemo(() => {
+    if (!searchTerm || searchTerm.length < 3) {
+      return allComponents.length > 0
+        ? componentsToUse.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
+        : componentsToUse
+    }
+
+    // global search
+    return componentsToUse.filter(component =>
+      component.name.toLowerCase().includes(searchTerm.toLowerCase())
+      || component.id.toLowerCase().includes(searchTerm.toLowerCase())
+      || component.shortDescription?.toLowerCase().includes(searchTerm.toLowerCase()),
+    )
+  }, [componentsToUse, searchTerm, page, allComponents.length])
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
-      {componentsQuery.data.map(component => (
-        <ComponentCard key={component.id} {...component} />
-      ))}
-    </div>
+    <>
+      {searchTerm && searchTerm.length > 2 && (
+        <span className="text-sm text-muted-foreground">
+          {filteredComponents.length}
+          {' '}
+          result(s)
+        </span>
+      )}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
+        {filteredComponents.map(component => (
+          <ComponentCard key={component.id} {...component} />
+        ))}
+      </div>
+    </>
   )
 }

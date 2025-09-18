@@ -47,6 +47,12 @@ export function Pagination({ totalPages, currentPage }: PaginationProps) {
           </PaginationItem>
         )}
 
+        <PaginationItem className="mr-2">
+          <Link to="." search={prev => ({ ...prev, page: totalPages })}>
+            {totalPages}
+          </Link>
+        </PaginationItem>
+
         <PaginationItem>
           <Link to="." search={prev => ({ ...prev, page: prev.page! + 1 })} disabled={currentPage === totalPages}>
             Next
