@@ -4,6 +4,12 @@ This is a simple React application that displays a list of components fetched fr
 
 Created using React, [TanStack Start](https://tanstack.com/start), TanStack Query, shadcn/ui and Tailwind.
 
+## TODOs
+
+- pagination & filtering not working
+- error handling
+- image optimization
+
 ## Development
 
 From your terminal:
