@@ -6,7 +6,7 @@ Created using React, [TanStack Start](https://tanstack.com/start), TanStack Quer
 
 ## TODOs
 
-- pagination & filtering not working
+- pagination while filtering not working correctly
 - error handling
 - image optimization
 
