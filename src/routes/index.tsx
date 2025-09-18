@@ -1,14 +1,14 @@
 import { Suspense, useEffect, useMemo, useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
-import { componentsQueryOptions } from '@/utils/components'
 
+import { componentsQueryOptions } from '~/utils/components'
 import { Pagination } from '~/components/Pagination'
 import { ComponentsSkeleton } from '~/components/Skeleton'
-import { useComponentStore } from '@/stores/components'
+import { useComponentStore } from '~/stores/components'
 import { Input } from '~/components/ui/input'
-import { ComponentTypes } from '~/types'
-import { MultiSelect } from '@/components/multi-select'
+import { ComponentType, ComponentTypes } from '~/types'
+import { MultiSelect } from '~/components/multi-select'
 import { ComponentGrid } from '~/components/ComponentGrid'
 
 type ComponentSearch = {
@@ -25,7 +25,7 @@ export const Route = createFileRoute('/')({
 
     if (typeof search?.type === 'string') {
       const typeArray = search.type.split(',').filter(t =>
-        ComponentTypes.includes(t as typeof ComponentTypes[number]),
+        ComponentTypes.includes(t as ComponentType),
       )
       if (typeArray.length > 0) {
         types = typeArray.join(',')
@@ -63,8 +63,8 @@ function Home() {
 
   const navigate = Route.useNavigate()
   const [searchTerm, setSearchTerm] = useState(urlSearch ?? '')
-  const [selectedValues, setSelectedValues] = useState<Array<typeof ComponentTypes[number]>>(
-    urlType ? (urlType as string).split(',').filter(t => ComponentTypes.includes(t as typeof ComponentTypes[number])) as Array<typeof ComponentTypes[number]> : [],
+  const [selectedValues, setSelectedValues] = useState<Array<ComponentType>>(
+    urlType ? (urlType as string).split(',').filter(t => ComponentTypes.includes(t as ComponentType)) as Array<ComponentType> : [],
   )
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -81,7 +81,7 @@ function Home() {
   }
 
   const handleTypeChange = (values: string[]) => {
-    const filtered = values.filter((t): t is typeof ComponentTypes[number] => ComponentTypes.includes(t as typeof ComponentTypes[number]))
+    const filtered = values.filter((t): t is ComponentType => ComponentTypes.includes(t as ComponentType))
     setSelectedValues(filtered)
     navigate({
       search: old => ({
@@ -128,7 +128,7 @@ function Home() {
 
       <Pagination
         currentPage={page}
-        totalPages={totalPages || 100}
+        totalPages={searchTerm ? 1 : totalPages || 100}
       />
     </div>
   )

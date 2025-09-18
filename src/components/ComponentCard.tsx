@@ -3,7 +3,7 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-} from '@/components/ui/card'
+} from '~/components/ui/card'
 import { Link } from '@tanstack/react-router'
 import { Component } from '~/types'
 

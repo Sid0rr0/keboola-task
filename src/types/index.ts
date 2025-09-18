@@ -10,3 +10,4 @@ export type Component = components['schemas']['App'] & { id: string } & { icon: 
 
 // export type ComponentType = 'extractor' | 'application' | 'writer' | 'processor' | 'code-pattern' | 'other'
 export const ComponentTypes = ['extractor', 'application', 'writer', 'processor', 'code-pattern', 'other'] as const
+export type ComponentType = typeof ComponentTypes[number]

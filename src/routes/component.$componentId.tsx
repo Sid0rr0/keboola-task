@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { componentQueryOptions } from '~/utils/components'
 import ReactMarkdown from 'react-markdown'
+import { componentQueryOptions } from '~/utils/components'
 
 export const Route = createFileRoute('/component/$componentId')({
   loader: async ({ context, params }) => {
