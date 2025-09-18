@@ -12,6 +12,12 @@ Created using React, [TanStack Start](https://tanstack.com/start), TanStack Quer
 
 ## Development
 
+copy `.env.example` to `.env` and fill in the required environment variables.
+
+```sh
+cp .env.example .env
+```
+
 From your terminal:
 
 ```sh
