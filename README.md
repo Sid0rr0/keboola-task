@@ -4,6 +4,8 @@ This is a simple React application that displays a list of components fetched fr
 
 Created using React, [TanStack Start](https://tanstack.com/start), TanStack Query, shadcn/ui and Tailwind.
 
+Full [assignment](./ENGG-Frontend%20Homework.pdf)
+
 ## TODOs
 
 - pagination while filtering not working correctly
